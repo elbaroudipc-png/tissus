@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Maison du Tissu - Magasin de tissus</title>
+  <meta name="description" content="Maison du Tissu - tissus, mercerie et conseils pour tous vos projets couture. Boutique en ligne simple." />
+  <style>
+    :root{
+      --bg:#f8f7f5;
+      --card:#ffffff;
+      --accent:#8b5e34;
+      --accent-2:#cf8f5a;
+      --text:#222;
+      --muted:#666;
+      --radius:12px;
+      --max-width:980px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background:linear-gradient(180deg,#fbfbfa 0%, var(--bg) 100%);
+      color:var(--text);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      padding:24px;
+      display:flex;
+      justify-content:center;
+    }
+    .container{
+      width:100%;
+      max-width:var(--max-width);
+    }
+
+    header{
+      display:flex;
+      gap:16px;
+      align-items:center;
+      justify-content:space-between;
+      margin-bottom:22px;
+    }
+    .brand{
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+    .logo{
+      width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));
+      display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:18px;
+      box-shadow:0 6px 18px rgba(139,94,52,0.12);
+    }
+    h1{font-size:20px;margin:0}
+    p.lead{margin:0;color:var(--muted);font-size:14px}
+
+    .actions{display:flex;gap:10px;align-items:center}
+    .btn{
+      display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;
+      text-decoration:none;border:0;background:var(--card);box-shadow:0 3px 8px rgba(18,18,18,0.06);
+      cursor:pointer;font-weight:600;color:var(--text);
+    }
+    .btn.primary{background:var(--accent);color:#fff;box-shadow:0 8px 20px rgba(139,94,52,0.14)}
+    .btn.ghost{background:transparent}
+
+    .hero{
+      display:grid;
+      grid-template-columns:1fr 360px;
+      gap:20px;
+      align-items:start;
+      margin-bottom:26px;
+    }
+    .hero-card{
+      background:var(--card);padding:20px;border-radius:var(--radius);
+      box-shadow:0 10px 30px rgba(20,20,20,0.04);
+    }
+    .hero img{width:100%;border-radius:10px;display:block}
+
+    .filters{
+      display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;
+    }
+    .chip{padding:8px 12px;border-radius:999px;background:#f1efe9;border:1px solid #eee;font-weight:600;cursor:pointer}
+    .chip.active{background:var(--accent);color:#fff}
+
+    .products{
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+      gap:16px;
+    }
+    .card{
+      background:var(--card);padding:12px;border-radius:14px;overflow:hidden;
+      display:flex;flex-direction:column;gap:10px;box-shadow:0 6px 18px rgba(10,10,10,0.04);
+    }
+    .card img{width:100%;height:140px;object-fit:cover;border-radius:10px}
+    .card .title{font-weight:700}
+    .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+    .price{font-weight:800;color:var(--accent)}
+    .small{font-size:13px;color:var(--muted)}
+
+    footer{margin-top:28px;padding:18px;border-radius:12px;background:linear-gradient(180deg,#fff, #faf8f6);display:flex;justify-content:space-between;align-items:center}
+    .contact{font-size:14px;color:var(--muted)}
+
+    /* panier modal */
+    .cart-btn{position:relative}
+    .cart-count{position:absolute;top:-6px;right:-8px;background:#ff4d4f;color:#fff;border-radius:999px;padding:4px 7px;font-size:12px;font-weight:700;box-shadow:0 6px 16px rgba(0,0,0,0.12)}
+    .drawer{
+      position:fixed;right:20px;bottom:20px;z-index:90;
+      width:360px;max-width:90%;
+      background:var(--card);border-radius:14px;padding:14px;box-shadow:0 18px 40px rgba(10,10,10,0.12);
+      transform:translateY(0);transition:transform .22s ease;display:none;flex-direction:column;gap:10px;
+    }
+    .drawer.open{display:flex}
+    .drawer .line{display:flex;justify-content:space-between;align-items:center}
+    .cart-items{max-height:320px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:6px}
+
+    /* responsive */
+    @media (max-width:900px){
+      .hero{grid-template-columns:1fr; }
+      header{flex-direction:column;align-items:flex-start;gap:12px}
+    }
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">MT</div>
+        <div>
+          <h1>Maison du Tissu</h1>
+          <p class="lead">Tissus, mercerie & conseils — livraison locale</p>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn ghost" id="btn-call">📞 Appeler</button>
+        <button class="btn" id="btn-contact">✉️ Contact</button>
+        <button class="btn primary cart-btn" id="btn-cart" aria-label="Ouvrir panier">
+          🧺 Panier <span class="cart-count" id="cart-count" style="display:none">0</span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-card">
+          <h2 style="margin-top:0">Tissus de qualité pour tous vos projets</h2>
+          <p class="small">Découvrez notre sélection : coton, lin, satin, velours. Commande facile et conseils personnalisés.</p>
+
+          <div style="margin-top:16px" class="filters">
+            <div class="chip active" data-filter="all">Tous</div>
+            <div class="chip" data-filter="coton">Coton</div>
+            <div class="chip" data-filter="lin">Lin</div>
+            <div class="chip" data-filter="satin">Satin</div>
+            <div class="chip" data-filter="velours">Velours</div>
+          </div>
+
+          <div class="products" id="products">
+            <!-- cartes produits injectées par JS -->
+          </div>
+        </div>
+
+        <aside style="position:relative">
+          <div class="hero-card">
+            <h3 style="margin:0 0 8px 0">Offre du jour</h3>
+            <img src="https://images.unsplash.com/photo-1600180758890-f0f7c4b8b55f?auto=format&fit=crop&w=700&q=60" alt="Tissu" />
+            <p class="small" style="margin-top:10px">-10% sur le coton bio (jusqu'à épuisement).</p>
+            <div style="margin-top:12px">
+              <button class="btn primary" id="cta-offer">J'en profite</button>
+            </div>
+          </div>
+
+          <div style="margin-top:12px" class="hero-card small">
+            <strong>Horaires</strong>
+            <p style="margin:6px 0 0 0">Lun–Sam: 9:00 - 18:30</p>
+            <p style="margin:6px 0 0 0">Adresse: 12 Rue des Tisserands, Ville</p>
+          </div>
+        </aside>
+      </section>
+
+      <!-- Drawer panier -->
+      <div class="drawer" id="drawer">
+        <div class="line">
+          <strong>Ton panier</strong>
+          <button class="btn" id="close-drawer">✖</button>
+        </div>
+        <div class="cart-items" id="cart-items"></div>
+        <div class="line">
+          <div class="small">Total</div>
+          <div class="price" id="total">0 €</div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn ghost" id="clear-cart">Vider</button>
+          <button class="btn primary" id="checkout">Commander</button>
+        </div>
+      </div>
+
+    </main>
+
+    <footer>
+      <div class="contact">
+        <div><strong>Maison du Tissu</strong></div>
+        <div class="small">Email: contact@maisondutissu.example</div>
+        <div class="small">Tel: 06 12 34 56 78</div>
+      </div>
+      <div class="small">© <span id="yr"></span> Maison du Tissu • Fabriqué avec ❤️</div>
+    </footer>
+  </div>
+
+  <script>
+    // ========== Données produits (modifier / ajouter) ==========
+    const PRODUCTS = [
+      { id: 'p1', title:'Coton bio - 1m', price:8.5, tag:'coton', img:'https://images.unsplash.com/photo-1586201375777-0d70d0d2b4a3?auto=format&fit=crop&w=800&q=60' },
+      { id: 'p2', title:'Lin léger - 1m', price:12.0, tag:'lin', img:'https://images.unsplash.com/photo-1533228100846-0ff1b7f3a4a0?auto=format&fit=crop&w=800&q=60' },
+      { id: 'p3', title:'Satin doux - 1m', price:14.9, tag:'satin', img:'https://images.unsplash.com/photo-1547230620-1e8f1f13b8a6?auto=format&fit=crop&w=800&q=60' },
+      { id: 'p4', title:'Velours épais - 1m', price:18.0, tag:'velours', img:'https://images.unsplash.com/photo-1616161616041-9e6c6d9b9a3b?auto=format&fit=crop&w=800&q=60' },
+      { id: 'p5', title:'Coton imprimé - 1m', price:9.5, tag:'coton', img:'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=800&q=60' },
+      { id: 'p6', title:'Lin nature - 1m', price:13.5, tag:'lin', img:'https://images.unsplash.com/photo-1608848365180-50f1f14e2e05?auto=format&fit=crop&w=800&q=60' }
+    ];
+
+    // ========== Render produits ==========
+    const productsEl = document.getElementById('products');
+    function renderProducts(filter='all'){
+      productsEl.innerHTML='';
+      const list = PRODUCTS.filter(p => filter==='all' ? true : p.tag===filter);
+      list.forEach(p=>{
+        const card = document.createElement('div'); card.className='card';
+        card.innerHTML = `
+          <img src="${p.img}" alt="${escapeHtml(p.title)}" />
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div class="title">${escapeHtml(p.title)}</div>
+              <div class="small">${p.tag.toUpperCase()}</div>
+            </div>
+            <div style="text-align:right">
+              <div class="price">${formatPrice(p.price)}</div>
+              <div class="small">/ mètre</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;justify-content:space-between;align-items:center;margin-top:6px">
+            <button class="btn" data-add="${p.id}">Ajouter</button>
+            <button class="btn ghost" data-view="${p.id}">Voir</button>
+          </div>
+        `;
+        productsEl.appendChild(card);
+      });
+    }
+
+    // ========== Filtre chips ==========
+    document.querySelectorAll('.chip').forEach(chip=>{
+      chip.addEventListener('click', e=>{
+        document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+        chip.classList.add('active');
+        renderProducts(chip.dataset.filter);
+      });
+    });
+
+    // ========== Panier (localStorage) ==========
+    const CART_KEY = 'mdt_cart_v1';
+    function loadCart(){ try{ return JSON.parse(localStorage.getItem(CART_KEY)) || {}; }catch(e){return {} } }
+    function saveCart(c){ localStorage.setItem(CART_KEY, JSON.stringify(c)); updateCartUI(); }
+    function addToCart(id, qty=1){
+      const cart = loadCart();
+      cart[id] = (cart[id] || 0) + qty;
+      saveCart(cart);
+    }
+    function setQty(id, qty){
+      const cart = loadCart();
+      if(qty <= 0) delete cart[id]; else cart[id] = qty;
+      saveCart(cart);
+    }
+    function clearCart(){ localStorage.removeItem(CART_KEY); updateCartUI(); }
+
+    // Update UI cart count
+    function updateCartUI(){
+      const countEl = document.getElementById('cart-count');
+      const cart = loadCart();
+      const totalItems = Object.values(cart).reduce((a,b)=>a+b,0);
+      if(totalItems>0){ countEl.style.display='inline-block'; countEl.textContent = totalItems; } else { countEl.style.display='none'; }
+      // update drawer contents
+      const itemsEl = document.getElementById('cart-items'); itemsEl.innerHTML='';
+      let total = 0;
+      Object.keys(cart).forEach(id=>{
+        const product = PRODUCTS.find(p=>p.id===id);
+        if(!product) return;
+        const qty = cart[id];
+        total += product.price * qty;
+        const row = document.createElement('div'); row.style.display='flex';row.style.justifyContent='space-between';row.style.alignItems='center';
+        row.innerHTML = `
+          <div style="display:flex;gap:8px;align-items:center">
+            <img src="${product.img}" style="width:48px;height:40px;object-fit:cover;border-radius:6px" />
+            <div>
+              <div style="font-weight:700">${escapeHtml(product.title)}</div>
+              <div class="small">${formatPrice(product.price)} x ${qty}</div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+            <div class="price">${formatPrice(product.price * qty)}</div>
+            <div style="display:flex;gap:6px">
+              <button class="btn" data-minus="${id}">−</button>
+              <button class="btn" data-plus="${id}">+</button>
+            </div>
+          </div>
+        `;
+        itemsEl.appendChild(row);
+      });
+      document.getElementById('total').textContent = formatPrice(total);
+      // attach plus/minus
+      itemsEl.querySelectorAll('[data-plus]').forEach(b=>{
+        b.addEventListener('click',()=>{ const id=b.getAttribute('data-plus'); const c=loadCart(); setQty(id, (c[id]||0)+1); });
+      });
+      itemsEl.querySelectorAll('[data-minus]').forEach(b=>{
+        b.addEventListener('click',()=>{ const id=b.getAttribute('data-minus'); const c=loadCart(); setQty(id, (c[id]||0)-1); });
+      });
+    }
+
+    // ========== Events globaux ==========
+    document.addEventListener('click', e=>{
+      const add = e.target.closest('[data-add]');
+      if(add){ addToCart(add.getAttribute('data-add'), 1); return; }
+      const view = e.target.closest('[data-view]');
+      if(view){ const p = PRODUCTS.find(x=>x.id===view.getAttribute('data-view')); if(p) alert(p.title + "\\nPrix : " + formatPrice(p.price) + "\\n\\nDescription courte..."); return; }
+    });
+
+    // Drawer toggle
+    const drawer = document.getElementById('drawer');
+    document.getElementById('btn-cart').addEventListener('click', ()=>{ drawer.classList.toggle('open'); updateCartUI(); });
+    document.getElementById('close-drawer').addEventListener('click', ()=>drawer.classList.remove('open'));
+    document.getElementById('clear-cart').addEventListener('click', ()=>{ if(confirm('Vider le panier ?')) clearCart(); });
+    document.getElementById('checkout').addEventListener('click', ()=>{ if(Object.keys(loadCart()).length===0){ alert('Ton panier est vide'); return } alert('Merci — paiement à la livraison ou contact pour finaliser la commande.'); clearCart(); drawer.classList.remove('open'); });
+
+    // CTA Offer / Contact
+    document.getElementById('cta-offer').addEventListener('click', ()=>{ document.querySelector('[data-filter="coton"]').click(); window.scrollTo({top:350,behavior:'smooth'}); });
+    document.getElementById('btn-contact').addEventListener('click', ()=>{ window.location.href = 'mailto:contact@maisondutissu.example?subject=Info commande'; });
+    document.getElementById('btn-call').addEventListener('click', ()=>{ window.location.href = 'tel:+33612345678'; });
+
+    // util
+    function formatPrice(v){ return Number(v).toLocaleString('fr-FR',{style:'currency',currency:'EUR'}).replace('EUR','€'); }
+    function escapeHtml(s){ return String(s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); }
+
+    // initial
+    renderProducts();
+    updateCartUI();
+    document.getElementById('yr').textContent = new Date().getFullYear();
+
+  </script>
+</body>
+</html>
